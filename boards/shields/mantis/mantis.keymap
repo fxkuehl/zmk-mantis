@@ -55,8 +55,8 @@
 
             bindings = <
             &kp F1    &kp F2    &kp F3    &kp F4    &kp F5              &kp F8    &kp F9    &kp F10   &kp F11   &kp F12
- &mt LSHFT MINUS &kp ESC   &kp INS   &kp BSPC  &kp DEL   &kp F6    &kp F7    &kp LEFT  &kp UP    &kp RIGHT &kp END   &mt RSHFT RET
-       &mt LCTRL CAPS &tog CMAK &kp C_VOL_UP &kp C_MUTE &kp PSCRN       &kp HOME  &kp PG_UP &kp DOWN  &kp PG_DN &mt RCTRL SLCK
+  &mt LSHFT CAPS &kp ESC   &kp INS   &kp BSPC  &kp DEL   &kp F6    &kp F7    &kp LEFT  &kp UP    &kp RIGHT &kp END   &mt RSHFT RET
+     &mt LCTRL K_CALC &tog CMAK &kp C_VOL_UP &kp C_MUTE &kp PSCRN       &kp HOME  &kp PG_UP &kp DOWN  &kp PG_DN &mt RCTRL SLCK
                            &kp C_VOL_DN &trans &trans &lt SYM TAB  &trans    &trans    &trans    &trans
             >;
         };
