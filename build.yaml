@@ -20,4 +20,4 @@
 ---
 include:
   - board: nice_nano_v2
-    shield: mantis
+    shield: mantis nice_view
