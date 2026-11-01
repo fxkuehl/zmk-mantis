@@ -11,8 +11,9 @@
 #define SYM 2
 #define FUN 3
 #define MOUSE 4
+#define GAME 5
 
-#define TAPPING_TERM 200
+#define TAPPING_TERM 150
 #define QUICK_TAP 150
 
 / {
@@ -66,7 +67,7 @@
             &kp J     &kp Q     &kp W     &kp E     &kp R               &kp U     &kp I     &kp O     &kp P     &kp SQT
 &mth LSHFT GRAVE &kp A     &kp S     &kp D     &kp F     &kp T     &kp Y     &kp N     &kp K     &kp L     &kp B     &mth RSHFT RET
          &mtb LCTRL Z &kp X     &kp C     &kp V     &kp G               &kp H     &kp M     &kp COMMA &kp DOT   &mtb RCTRL FSLH
-          &kp LGUI &mth LALT MINUS &mtb LSHFT SPACE &lth SYM UNDER &lth FUN TAB &ltb MOUSE SPACE &mth RALT DEL &mth RGUI K_APP
+          &kp LGUI &mtb LALT UNDER &mtb LSHFT SPACE &lth SYM MINUS &lth FUN TAB &ltb MOUSE SPACE &mtb RALT DEL &mth RGUI K_APP
             >;
         };
         colemak_layer {
@@ -83,10 +84,10 @@
             display-name = "Symbols & Numbers";
 
             bindings = <
-            &kp PIPE  &kp EXCL  &kp AT    &kp HASH  &kp DOLLAR          &kp AMPS  &kp ASTRK &kp LPAR  &kp RPAR  &kp COLON
-   &mt RALT BSLH &kp N1    &kp N2    &kp N3    &kp N4    &kp PRCNT &kp CARET &kp N7    &kp N8    &kp N9    &kp N0    &mt RALT SEMI
-       &mt LCTRL LBKT &kp LBRC  &kp RBRC  &kp RBKT  &kp N5              &kp N6    &kp PLUS  &kp LT    &kp GT    &mt RCTRL MINUS
-                           &trans  &bootloader &trans    &trans    &lth FUN UNDER &kp EQUAL &mth LALT DOT &mtb RGUI COMMA
+            &kp BSLH  &kp EXCL  &kp AT    &kp HASH  &kp DOLLAR          &kp AMPS  &kp ASTRK &kp LPAR  &kp RPAR  &kp COLON
+  &mtb RALT PIPE &kp N1    &kp N2    &kp N3    &kp N4    &kp PRCNT &kp CARET &kp N7    &kp N8    &kp N9    &kp N0    &mtb RALT SEMI
+      &mtb LCTRL LBKT &kp LBRC  &kp RBRC  &kp RBKT  &kp N5              &kp N6    &kp PLUS  &kp LT    &kp GT    &mtb RCTRL MINUS
+                           &trans  &bootloader &tog GAME &trans    &lth FUN DOT &kp EQUAL &mtb LALT UNDER &mtb RGUI COMMA
             >;
         };
         fun_layer {
@@ -96,7 +97,7 @@
             &kp F1    &kp F2    &kp F3    &kp F4    &kp F5              &kp F8    &kp F9    &kp F10   &kp F11   &kp F12
  &mth LSHFT CAPS &kp ESC   &kp INS   &kp BSPC  &kp DEL   &kp F6    &kp F7    &kp LEFT  &kp UP    &kp RIGHT &kp END   &mth RSHFT RET
     &mtb LCTRL K_CALC &tog CMAK &kp C_VOL_UP &kp C_MUTE &kp PSCRN       &kp HOME  &kp PG_UP &kp DOWN  &kp PG_DN &mtb RCTRL SLCK
-                     &mth LGUI C_VOL_DN &trans &trans &lth SYM TAB &trans    &bt BT_NXT &bt BT_CLR &out OUT_TOG
+              &mth LGUI C_VOL_DN &mtb LALT RET &trans &lth SYM TAB &trans    &bt BT_NXT &bt BT_CLR &out OUT_TOG
             >;
         };
         mouse_layer {
@@ -104,26 +105,36 @@
 
             bindings = <
             &trans    &trans    &trans    &trans    &trans              &trans    &trans    &trans    &trans    &trans
-       &kp LSHFT &none     &mkp RCLK &mkp MCLK &mkp LCLK &trans    &trans    &mkp LCLK &mkp MCLK &mkp RCLK &none     &kp RSHFT
+       &kp LSHFT &trans    &mkp RCLK &mkp MCLK &mkp LCLK &trans    &trans    &trans    &trans    &trans    &trans    &kp RSHFT
             &kp LCTRL &trans    &trans    &trans    &trans              &trans    &trans    &trans    &trans    &kp RCTRL
                            &kp LGUI  &kp LALT  &kp LSHFT &trans    &trans    &trans    &kp RALT  &kp RGUI
+            >;
+        };
+        game_layer {
+            display-name = "Gaming";
+
+            bindings = <
+            &kp ESC   &kp TAB   &kp Q     &kp V     &kp E               &kp N7    &kp N8    &kp N9    &kp Y     &kp U
+       &kp LSHFT &kp RET   &kp A     &kp W     &kp D     &kp R     &kp T     &kp N4    &kp N5    &kp N6    &kp H     &kp RSHFT
+            &kp LCTRL &kp Z     &kp S     &kp C     &kp F               &kp G     &kp KP_N1 &kp KP_N2 &kp KP_N3 &kp RCTRL
+                           &kp X     &kp LALT  &kp SPACE &mkp LCLK &mkp RCLK &kp B     &kp N     &tog GAME
             >;
         };
     };
 };
 
 &zip_temp_layer {
-    // Reduce change of accidental activation
+    // Reduce chance of accidental activation
     require-prior-idle-ms = <500>;
     // Disable temp layer on any key except mouse buttons and modifiers
     excluded-positions = <
-        10 12 13 14 17 18 19 21
-        22 31
-        32 33 34 38 39>;
+        10    12 13 14             21
+           22                   31
+              32 33 34    38 39>;
 };
 
 &trackball_listener {
-    input-processors = <&zip_temp_layer MOUSE 2000>;
+    input-processors = <&zip_temp_layer MOUSE 1000>;
 
     scroller {
         layers = <SYM FUN>;
