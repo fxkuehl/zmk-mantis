@@ -1,6 +1,7 @@
 #include <behaviors.dtsi>
 #include <input/processors.dtsi>
 #include <dt-bindings/zmk/bt.h>
+#include <dt-bindings/zmk/rgb.h>
 #include <dt-bindings/zmk/keys.h>
 #include <dt-bindings/zmk/outputs.h>
 #include <dt-bindings/zmk/pointing.h>
@@ -8,17 +9,23 @@
 
 #define QWERTY 0
 #define CMAK 1
-#define SYM 2
-#define FUN 3
-#define MOUSE 4
-#define GAME 5
+#define AMOUSE 2
+#define DATA 3
+#define SYM 4
+#define FUN 5
+#define MOUSE 6
+#define GAME 7
 
-#define TAPPING_TERM 150
-#define QUICK_TAP 150
+#define TAPPING_TERM 180
+#define QUICK_TAP 180
+
+&sk {
+    quick-release;
+};
 
 / {
-    /* Custom hold-tap behaviors with explicit flavor */
     behaviors {
+        /* Custom hold-tap behaviors with explicit flavor */
         mth: mod_tap_hold {
             compatible = "zmk,behavior-hold-tap";
             #binding-cells = <2>;
@@ -36,6 +43,33 @@
             quick-tap-ms = <QUICK_TAP>;
             bindings = <&kp>, <&kp>;
             display-name = "Mod-Tap(balanced)";
+        };
+        mtcaps_word: mod_tap_caps_word {
+            compatible = "zmk,behavior-hold-tap";
+            #binding-cells = <2>;
+            flavor = "hold-preferred";
+            tapping-term-ms = <TAPPING_TERM>;
+            quick-tap-ms = <QUICK_TAP>;
+            bindings = <&kp>, <&caps_word>;
+            display-name = "Mod-CapsWord(hold)";
+        };
+        mtsc: mod_tap_scroll {
+            compatible = "zmk,behavior-hold-tap";
+            #binding-cells = <2>;
+            flavor = "balanced";
+            tapping-term-ms = <TAPPING_TERM>;
+            quick-tap-ms = <QUICK_TAP>;
+            bindings = <&kp>, <&msc>;
+            display-name = "Mod-Scroll(balanced)";
+        };
+        mtrgb: mod_tap_rgb {
+            compatible = "zmk,behavior-hold-tap";
+            #binding-cells = <2>;
+            flavor = "hold-preferred";
+            tapping-term-ms = <TAPPING_TERM>;
+            quick-tap-ms = <QUICK_TAP>;
+            bindings = <&kp>, <&rgb_ug>;
+            display-name = "Mod-Tap(RGB)";
         };
         lth: layer_tap_hold {
             compatible = "zmk,behavior-hold-tap";
@@ -55,69 +89,163 @@
             bindings = <&mo>, <&kp>;
             display-name = "Layer-Tap(balanced)";
         };
+        /* Mod-morphs: Move < and > from the base layer to the sym layer,
+         * replace them @ and #, which rarely form bigrams with other symbols.
+         */
+        comma_at: comma_at {
+            compatible = "zmk,behavior-mod-morph";
+            #binding-cells = <0>;
+            bindings = <&kp COMMA>, <&kp N2>;
+            mods = <(MOD_LSFT|MOD_RSFT)>;
+            keep-mods = <(MOD_LSFT|MOD_RSFT)>;
+        };
+        dot_hash: dot_hash {
+            compatible = "zmk,behavior-mod-morph";
+            #binding-cells = <0>;
+            bindings = <&kp DOT>, <&kp N3>;
+            mods = <(MOD_LSFT|MOD_RSFT)>;
+            keep-mods = <(MOD_LSFT|MOD_RSFT)>;
+        };
     };
 
     keymap {
         compatible = "zmk,keymap";
 
-        base_layer {
+	/* QWERTY base layer
+	 *
+	 * Mantis has one less index finger key per hand. This QWERTY variant
+	 * accommodates that while maintaining much of the original QWERTY
+	 * layout with VIM-friendly placement of HJKL on the same key
+	 * positions as the navigation cluster on the Nav layers.
+	 *
+	 * Common base layer features:
+	 *
+	 * - No HRM or hold-tap keys anywhere in the main typing area
+	 * - Space on both thumbs
+	 * - Sticky (one-shot) Shift and Sym layer keys on opposite thumbs
+	 * - Fn/Mouse layer-taps on opposite Space keys give access to
+	 *   right-hand navigation cluster with either thumb
+	 * - Backspace and Tab on outer thumb keys with Alt/AltGr mod-taps
+	 * - @ and # replace < and > for bigram-optimized Sym layer
+	 */
+        qwerty_layer {
             display-name = "QWERTY";
 
             bindings = <
-            &kp J     &kp Q     &kp W     &kp E     &kp R               &kp U     &kp I     &kp O     &kp P     &kp SQT
-&mth LSHFT GRAVE &kp A     &kp S     &kp D     &kp F     &kp T     &kp Y     &kp N     &kp K     &kp L     &kp B     &mth RSHFT RET
-         &mtb LCTRL Z &kp X     &kp C     &kp V     &kp G               &kp H     &kp M     &kp COMMA &kp DOT   &mtb RCTRL FSLH
-          &kp LGUI &mtb LALT UNDER &mtb LSHFT SPACE &lth SYM MINUS &lth FUN TAB &ltb MOUSE SPACE &mtb RALT DEL &mth RGUI K_APP
+            &kp J     &kp Q     &kp W     &kp E     &kp R               &kp U     &kp I     &kp O     &kp P     &kp BSPC
+  &mtb LCTRL TAB &kp A     &kp S     &kp D     &kp F     &kp T     &kp Y     &kp N     &kp K     &kp L     &kp B     &mtb RCTRL SQT
+            &kp Z     &kp X     &kp C     &kp V     &kp G               &kp H     &kp M     &comma_at &dot_hash &kp SLASH
+                 &kp LGUI &mth LALT ESC &ltb MOUSE SPACE &sk LSHFT &sl SYM   &ltb FUN SPACE &mth RALT RET &mtb RGUI DEL
             >;
         };
+	/* Colemak base layer
+	 *
+	 * Maintains low SFB while accommodating fewer index-finger keys.
+	 */
         colemak_layer {
             display-name = "Colemak-DH";
 
             bindings = <
-            &kp X     &kp Q     &kp W     &kp F     &kp P               &kp L     &kp U     &kp Y     &kp J     &kp SQT
-       &trans    &kp A     &kp R     &kp S     &kp T     &kp B     &kp M     &kp N     &kp E     &kp I     &kp O     &trans
-         &mtb LCTRL Z &kp V     &kp C     &kp D     &kp G               &kp K     &kp H     &kp COMMA &kp DOT   &mtb RCTRL FSLH
-                           &trans    &trans    &trans    &trans    &trans    &trans    &trans    &trans
+            &kp X     &kp Q     &kp W     &kp F     &kp P               &kp L     &kp U     &kp Y     &kp J     &kp BSPC
+  &mtb LCTRL TAB &kp A     &kp R     &kp S     &kp T     &kp G     &kp M     &kp N     &kp E     &kp I     &kp O     &mtb RCTRL SQT
+            &kp Z     &kp V     &kp C     &kp D     &kp B               &kp K     &kp H     &comma_at &dot_hash &kp SLASH
+                 &kp LGUI &mth LALT ESC &ltb MOUSE SPACE &sk LSHFT &sl SYM   &ltb FUN SPACE &mth RALT RET &mtb RGUI DEL
             >;
         };
-        sym_layer {
-            display-name = "Symbols & Numbers";
-
-            bindings = <
-            &kp BSLH  &kp EXCL  &kp AT    &kp HASH  &kp DOLLAR          &kp AMPS  &kp ASTRK &kp LPAR  &kp RPAR  &kp COLON
-  &mtb RALT PIPE &kp N1    &kp N2    &kp N3    &kp N4    &kp PRCNT &kp CARET &kp N7    &kp N8    &kp N9    &kp N0    &mtb RALT SEMI
-      &mtb LCTRL LBKT &kp LBRC  &kp RBRC  &kp RBKT  &kp N5              &kp N6    &kp PLUS  &kp LT    &kp GT    &mtb RCTRL MINUS
-                           &trans  &bootloader &tog GAME &trans    &lth FUN DOT &kp EQUAL &mtb LALT UNDER &mtb RGUI COMMA
-            >;
-        };
-        fun_layer {
-            display-name = "Navigation & Function Keys";
-
-            bindings = <
-            &kp F1    &kp F2    &kp F3    &kp F4    &kp F5              &kp F8    &kp F9    &kp F10   &kp F11   &kp F12
- &mth LSHFT CAPS &kp ESC   &kp INS   &kp BSPC  &kp DEL   &kp F6    &kp F7    &kp LEFT  &kp UP    &kp RIGHT &kp END   &mth RSHFT RET
-    &mtb LCTRL K_CALC &tog CMAK &kp C_VOL_UP &kp C_MUTE &kp PSCRN       &kp HOME  &kp PG_UP &kp DOWN  &kp PG_DN &mtb RCTRL SLCK
-              &mth LGUI C_VOL_DN &mtb LALT RET &trans &lth SYM TAB &trans    &bt BT_NXT &bt BT_CLR &out OUT_TOG
-            >;
-        };
-        mouse_layer {
-            display-name = "Mouse Keys";
+	/* Auto-mouse keys only go on top of the base layer. Other momentary
+	 * and sticky layers are not affected.
+	 */
+        auto_mouse_layer {
+            display-name = "Auto Mouse";
 
             bindings = <
             &trans    &trans    &trans    &trans    &trans              &trans    &trans    &trans    &trans    &trans
-       &kp LSHFT &trans    &mkp RCLK &mkp MCLK &mkp LCLK &trans    &trans    &trans    &trans    &trans    &trans    &kp RSHFT
-            &kp LCTRL &trans    &trans    &trans    &trans              &trans    &trans    &trans    &trans    &kp RCTRL
-                           &kp LGUI  &kp LALT  &kp LSHFT &trans    &trans    &trans    &kp RALT  &kp RGUI
+       &trans    &trans    &mkp RCLK &mkp MCLK &mkp LCLK &trans    &trans    &mkp LCLK &mkp MCLK &mkp RCLK &trans    &trans
+            &trans    &trans    &trans    &trans    &trans              &trans    &trans    &trans    &trans    &trans
+                           &trans    &trans    &trans    &trans    &trans    &trans    &trans    &trans
             >;
         };
+	/* Sticky data entry layer (num-pad and navigation) sits below
+	 * momentary layers that are still usable. Navigation cluster moved to
+	 * the left hand to free up the right hand for the num-pad. Also has
+	 * deterministic mouse buttons above the navigation cluster.
+	 */
+        data_layer {
+            display-name = "Data Entry";
+
+            bindings = <
+          &kp KP_NLCK &kp EXCL  &mkp RCLK &mkp MCLK &mkp LCLK           &kp KP_N7 &kp KP_N8 &kp KP_N9 &kp DOLLAR &trans
+       &trans    &kp HOME  &kp LEFT  &kp UP    &kp RIGHT &kp PRCNT &kp KP_ASTERISK &kp KP_N4 &kp KP_N5 &kp KP_N6 &kp KP_MINUS &mtb RCTRL UNDER
+           &kp K_CALC &kp PG_UP &kp DOWN  &kp PG_DN &kp END             &kp KP_SLASH &kp KP_N1 &kp KP_N2 &kp KP_N3 &kp KP_PLUS
+                           &trans   &trans &trans &mtb LSHFT EQUAL &ltb SYM COMMA &ltb FUN KP_N0 &mth LALT KP_ENTER &mtb RGUI KP_DOT
+            >;
+        };
+	/* Momentary Sym & Num layer works like an extra shift key on the
+	 * opposite thumb. The original shift key becomes AltGr for access to
+	 * even more symbols. '.' and ',' are duplicated from the base layer
+	 * for more convenient number entry.
+	 *
+	 * This layer also enables drag-scrolling (horizontal and vertical)
+	 * using the left thumb on the trackball.
+	 */
+        sym_layer {
+            display-name = "Sym & Num";
+
+            bindings = <
+            &kp COLON &kp EXCL  &kp PIPE  &kp AMPS  &kp DOLLAR          &kp LBKT  &kp LPAR  &kp RPAR  &kp RBKT  &kp TILDE
+ &mtb RCTRL SEMI &kp N1    &kp N2    &kp N3    &kp N4    &kp PRCNT &kp CARET &kp N7    &kp N8    &kp N9    &kp N0    &mtb RCTRL GRAVE
+            &kp BSLH  &kp ASTRK &kp MINUS &kp PLUS  &kp N5              &kp N6    &kp LBRC  &kp LT    &kp GT    &kp RBRC
+             &trans &mtb LALT UNDER &ltb MOUSE EQUAL &mtb RALT DOT &trans    &trans    &trans    &mtb RGUI COMMA
+            >;
+        };
+	/* Momentary Nav & Fn layer activated with the right thumb on Space.
+	 * Provides one-handed navigation, editing, F1-F12, and media keys.
+	 * Tapping Shift activates CapsWord.
+	 *
+	 * This layer also enables drag-scrolling (vertical only) using the
+	 * left thumb on the trackball.
+	 */
+        fun_layer {
+            display-name = "Nav & Media & Fn";
+
+            bindings = <
+            &kp F1    &kp F2    &kp F3    &kp F4    &kp F5              &kp F8    &kp F9    &kp F10   &kp F11   &kp F12
+       &trans    &kp ESC   &kp INS   &kp BSPC  &kp DEL   &kp F6    &kp F7    &kp LEFT  &kp UP    &kp RIGHT &kp END   &mth RCTRL SLCK
+           &kp C_MUTE &kp C_PREV &kp C_VOL_UP &kp C_NEXT &kp C_PP       &kp HOME  &kp PG_UP &kp DOWN  &kp PG_DN &kp PSCRN
+      &mth LGUI C_VOL_DN &mth LALT RET &trans &mtcaps_word LSHFT 0 &bootloader &trans &to QWERTY &mth RGUI K_APP
+            >;
+        };
+	/* Momentary Mouse & Nav layer activated with the left thumb on Space.
+	 * Provides alternate thumb access to navigation cluster, deterministic
+	 * mouse buttons, and bluetooth and backlight control. Sym layer key
+	 * becomes right-Shift, AltGr becomes left-Alt to make all mods
+	 * available with mouse operation and arrows. Tapping Shift toggles
+	 * CapsLock.
+	 *
+	 * This layer also activates sniper mode for the trackball.
+	 */
+        mouse_layer {
+            display-name = "Mouse & Nav & Control";
+
+            bindings = <
+    &bt BT_CLR &bt BT_SEL 0 &bt BT_SEL 1 &bt BT_SEL 2 &bt BT_SEL 3      &rgb_ug RGB_HUI &rgb_ug RGB_SAD &rgb_ug RGB_SAI &rgb_ug RGB_BRD &rgb_ug RGB_BRI
+       &trans   &kp ESC &mkp RCLK &mkp MCLK &mkp LCLK &bt BT_SEL 4 &rgb_ug RGB_HUD &kp LEFT &kp UP &kp RIGHT &kp END &mtrgb RCTRL RGB_EFF_CMD
+&tog DATA &msc SCRL_LEFT &msc SCRL_UP &msc SCRL_RIGHT &out OUT_TOG    &kp HOME  &kp PG_UP &kp DOWN  &kp PG_DN &rgb_ug RGB_TOG
+                &mtsc LGUI SCRL_DOWN &to CMAK  &trans    &tog GAME &mtb RSHFT CAPS &trans &mth LALT RET &mth RGUI K_APP
+            >;
+        };
+	/* Gaming layer. Disables all mod-taps. Shifts and distorts the left
+	 * hand to move WASD to the left nav cluster position. Right hand has
+	 * numbers in a num-pad layout. Disabled by right bottom middle-finger.
+	 */
         game_layer {
             display-name = "Gaming";
 
             bindings = <
-            &kp ESC   &kp TAB   &kp Q     &kp V     &kp E               &kp N7    &kp N8    &kp N9    &kp Y     &kp U
-       &kp LSHFT &kp RET   &kp A     &kp W     &kp D     &kp R     &kp T     &kp N4    &kp N5    &kp N6    &kp H     &kp RSHFT
-            &kp LCTRL &kp Z     &kp S     &kp C     &kp F               &kp G     &kp KP_N1 &kp KP_N2 &kp KP_N3 &kp RCTRL
-                           &kp X     &kp LALT  &kp SPACE &mkp LCLK &mkp RCLK &kp B     &kp N     &tog GAME
+            &kp ESC   &kp TAB   &kp Q     &kp V     &kp E               &kp N7    &kp N8    &kp N9    &kp N0    &kp SQT
+       &kp LSHFT &kp RET   &kp A     &kp W     &kp D     &kp R     &kp T     &kp N4    &kp N5    &kp N6    &kp SEMI  &kp RSHFT
+            &kp LCTRL &kp Z     &kp S     &kp C     &kp F               &kp B     &kp N1    &kp N2    &kp N3    &kp RCTRL
+                           &kp X     &kp LALT  &kp SPACE &mkp LCLK &mkp RCLK &kp Y     &kp N     &tog GAME
             >;
         };
     };
@@ -128,16 +256,23 @@
     require-prior-idle-ms = <500>;
     // Disable temp layer on any key except mouse buttons and modifiers
     excluded-positions = <
-        10    12 13 14             21
-           22                   31
-              32 33 34    38 39>;
+        10    12 13 14       17 18 19    21
+              32 33    35       38 39>;
 };
 
 &trackball_listener {
-    input-processors = <&zip_temp_layer MOUSE 1000>;
+    input-processors = <&zip_temp_layer AMOUSE 1000>;
 
     scroller {
-        layers = <SYM FUN>;
+        layers = <SYM>;
         input-processors = <&zip_xy_to_scroll_mapper &zip_scroll_transform INPUT_TRANSFORM_X_INVERT>;
+    };
+    vscroller {
+        layers = <FUN>;
+        input-processors = <&zip_x_scaler 0 1 &zip_xy_to_scroll_mapper>;
+    };
+    sniper {
+        layers = <MOUSE>;
+        input-processors = <&zip_xy_scaler 1 2>;
     };
 };
