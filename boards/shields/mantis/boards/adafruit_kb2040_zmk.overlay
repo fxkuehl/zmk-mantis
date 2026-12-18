@@ -1,0 +1,107 @@
+//#define PMW3610_ALT
+
+&pinctrl {
+    /* Using PIO1/SPI1 PMW3610 to share same pin for output and input */
+    pio1_spi1_default: pio1_spi1_default {
+        group1 {
+            /* Configure P3 and P2 for PIO, to be used for MOSI and SCK */
+            pinmux = <PIO1_P2>, <PIO1_P3>;
+        };
+    };
+
+    /* PIO0 for LEDs */
+    pio0_led_default: pio0_led_default {
+        group1 {
+            pinmux = <PIO0_P4>;
+        };
+    };
+};
+
+#include <zephyr/dt-bindings/input/input-event-codes.h>
+#include <zephyr/dt-bindings/spi/spi.h>
+
+&pio1 {
+    status = "okay";
+    pio1_spi1: pio1_spi1 {
+        pinctrl-0 = <&pio1_spi1_default>;
+        pinctrl-names = "default";
+
+        compatible = "raspberrypi,pico-spi-pio";
+        #address-cells = <1>;
+        #size-cells = <0>;
+        clocks = <&clocks RPI_PICO_CLKID_CLK_SYS>;
+        clock-frequency = <2000000>;
+
+        clk-gpios = <&pro_micro 2 GPIO_ACTIVE_HIGH>;
+	sio-gpios = <&pro_micro 3 GPIO_ACTIVE_HIGH>;
+
+        cs-gpios = <&pro_micro 0 GPIO_ACTIVE_LOW>;
+
+        trackball: trackball@0 {
+            status = "okay";
+            duplex = <SPI_HALF_DUPLEX>;
+            reg = <0>;
+            spi-max-frequency = <2000000>;
+#ifdef PMW3610_ALT
+            compatible = "pixart,pmw3610-alt";
+            irq-gpios = <&pro_micro 1 (GPIO_ACTIVE_LOW | GPIO_PULL_UP)>;
+            cpi = <600>;
+            swap-xy; /* optional */
+            evt-type = <INPUT_EV_REL>;
+            x-input-code = <INPUT_REL_X>;
+            y-input-code = <INPUT_REL_Y>;
+
+            //force-awake-4ms-mode;
+            /* while force-awake is acitvated, enable this mode to force sampling per
+               4ms, where the default sampling rate is 8ms. */
+            /* NOTE: apply this mode if you need 250Hz with direct USB connection. */
+#else
+            compatible = "pixart,pmw3610";
+            motion-gpios = <&pro_micro 1 (GPIO_ACTIVE_LOW | GPIO_PULL_UP)>;
+            res-cpi = <600>;
+            zephyr,axis-x = <INPUT_REL_X>;
+            zephyr,axis-y = <INPUT_REL_Y>;
+#endif
+            // invert-x; /* optional */
+            // invert-y; /* optional */
+            //force-awake;
+            /* keep the sensor awake while ZMK activity state is ACTIVE,
+               fallback to normal downshift mode after ZMK goes into IDLE / SLEEP mode.
+               thus, the sensor would be a `wakeup-source` */
+        };
+    };
+};
+
+#include <dt-bindings/led/led.h>
+
+&pio0 {
+    status = "okay";
+
+    pio0_led_strip: pio0_led_strip {
+        compatible = "worldsemi,ws2812-rpi_pico-pio";
+        status = "okay";
+        pinctrl-0 = < &pio0_led_default >;
+        pinctrl-names = "default";
+        bit-waveform = <3>, <3>, <4>;
+        led_strip: led_strip {
+            status = "okay";
+            gpios = <&pro_micro 4 GPIO_ACTIVE_HIGH>;
+            chain-length = <40>;
+            color-mapping = <LED_COLOR_ID_GREEN
+                             LED_COLOR_ID_RED
+                             LED_COLOR_ID_BLUE>;
+            frequency = <800000>;
+        };
+    };
+};
+
+/ {
+    trackball_listener: trackball_listener {
+        compatible = "zmk,input-listener";
+        device = <&trackball>;
+    };
+
+    chosen {
+        zmk,underglow = &led_strip;
+    };
+};
