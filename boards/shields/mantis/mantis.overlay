@@ -1,4 +1,5 @@
 #include <dt-bindings/zmk/matrix_transform.h>
+#include <physical_layouts.dtsi>
 
 / {
     kscan0: kscan0 {
@@ -47,6 +48,48 @@
         display-name = "Default Layout";
         kscan = <&kscan0>;
         transform = <&default_transform>;
+        keys  //                     w   h    x    y     rot    rx    ry
+            = <&key_physical_attrs 100 100    0    0    3000    50   165>
+            , <&key_physical_attrs 100 100  115    0    3000   165   165>
+            , <&key_physical_attrs 100 100  230    0    3000   280   165>
+            , <&key_physical_attrs 100 100  345    0    3000   395   165>
+            , <&key_physical_attrs 100 100  460  115    3000   510   165>
+            , <&key_physical_attrs 100 100  705  115 (-3000)   755   165>
+            , <&key_physical_attrs 100 100  820    0 (-3000)   870   165>
+            , <&key_physical_attrs 100 100  935    0 (-3000)   985   165>
+            , <&key_physical_attrs 100 100 1050    0 (-3000)  1100   165>
+            , <&key_physical_attrs 100 100 1165    0 (-3000)  1215   165>
+            , <&key_physical_attrs 100 100    0  115    3000    50   165>
+            , <&key_physical_attrs 100 100  115  115    3000   165   165>
+            , <&key_physical_attrs 100 100  230  115    3000   280   165>
+            , <&key_physical_attrs 100 100  345  115    3000   395   165>
+            , <&key_physical_attrs 100 100  460  230    3000   510   165>
+            , <&key_physical_attrs 100 100  575  230    3000   625   165>
+            , <&key_physical_attrs 100 100  590  230 (-3000)   645   165>
+            , <&key_physical_attrs 100 100  705  230 (-3000)   755   165>
+            , <&key_physical_attrs 100 100  820  115 (-3000)   870   165>
+            , <&key_physical_attrs 100 100  935  115 (-3000)   985   165>
+            , <&key_physical_attrs 100 100 1050  115 (-3000)  1100   165>
+            , <&key_physical_attrs 100 100 1165  115 (-3000)  1215   165>
+            , <&key_physical_attrs 100 100  115  230    3000   165   165>
+            , <&key_physical_attrs 100 100  230  230    3000   280   165>
+            , <&key_physical_attrs 100 100  345  230    3000   395   165>
+            , <&key_physical_attrs 100 100  460  345    3000   510   165>
+            , <&key_physical_attrs 100 100  575  345    3000   625   165>
+            , <&key_physical_attrs 100 100  590  345 (-3000)   645   165>
+            , <&key_physical_attrs 100 100  705  345 (-3000)   755   165>
+            , <&key_physical_attrs 100 100  820  230 (-3000)   870   165>
+            , <&key_physical_attrs 100 100  935  230 (-3000)   985   165>
+            , <&key_physical_attrs 100 100 1050  230 (-3000)  1100   165>
+            , <&key_physical_attrs 100 100  345  345    3000   395   165>
+            , <&key_physical_attrs 100 100  469  475    3000   519   165>
+            , <&key_physical_attrs 100 100  584  475    3000   634   165>
+            , <&key_physical_attrs 100 100  699  590    3000   749   165>
+            , <&key_physical_attrs 100 100  466  590 (-3000)   516   165>
+            , <&key_physical_attrs 100 100  581  475 (-3000)   631   165>
+            , <&key_physical_attrs 100 100  696  475 (-3000)   746   165>
+            , <&key_physical_attrs 100 100  820  345 (-3000)   870   165>
+            ;
     };
 
     chosen {
